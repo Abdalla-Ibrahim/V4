@@ -118,8 +118,9 @@ def _download_huggingface_model():
     """Download model from a Hugging Face URL if SMARTSKIN_HF_MODEL_URL is set."""
     if not HF_MODEL_URL:
         return None
-    os.makedirs(MODEL_DIR, exist_ok=True)
-    target_path = os.path.join(MODEL_DIR, MODEL_FILENAME)
+    runtime_cache = os.environ.get("SMARTSKIN_RUNTIME_CACHE", "/tmp")
+    os.makedirs(runtime_cache, exist_ok=True)
+    target_path = os.path.join(runtime_cache, MODEL_FILENAME)
     try:
         print("Downloading model from Hugging Face...")
         urllib.request.urlretrieve(HF_MODEL_URL, target_path)
