@@ -1,0 +1,12 @@
+*.pth
+*.pyc
+__pycache__/
+*.egg-info/
+.env
+venv/
+*.log
+uploads/
+model/*.pth
+.DS_Store
+.vscode/
+.idea/

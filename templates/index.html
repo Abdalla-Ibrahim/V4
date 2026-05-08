@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartSkin XAI v4 - AI-powered dermatological analysis with Grad-CAM++ explainability.">
+  <title>SmartSkin XAI | Dermatological Analysis System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="grid-background" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <div class="processing-overlay" id="processingOverlay" aria-hidden="true">
+    <div class="processing-panel">
+      <div class="helix" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <h2>Analyzing Dermoscopic Image</h2>
+      <p>Running the v4 explainable AI pipeline</p>
+      <div class="processing-steps" id="processingSteps">
+        <div class="step active">Applying Hair Removal</div>
+        <div class="step">Running Neural Network</div>
+        <div class="step">Computing Grad-CAM++</div>
+        <div class="step">Analysis Complete</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-modal" id="imageModal" aria-hidden="true">
+    <button class="modal-close" id="modalClose" aria-label="Close preview">x</button>
+    <img id="modalImage" alt="Expanded medical visualization">
+  </div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img">
+            <path d="M14 8c10 4 20 4 20 16S24 36 14 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M34 8c-10 4-20 4-20 16s10 12 20 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M17 16h14M16 24h16M17 32h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SmartSkin XAI</h1>
+          <p>AI-Powered Dermatological Analysis System</p>
+        </div>
+      </div>
+      <div class="status-cluster">
+        <span class="version-badge">v4 | DenseNet121</span>
+        <span class="live-status" id="modelStatus"><span></span>Checking model</span>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <aside class="sidebar panel">
+        <div class="section-kicker">Research System</div>
+        <h2>Clinical-Grade Explainable AI</h2>
+        <p class="muted">DenseNet121 classifier with spatial supervision, DullRazor hair removal, and Grad-CAM++ visualization for transparent lesion assessment.</p>
+
+        <div class="stat-list">
+          <div class="stat-row">
+            <span>AUC-ROC</span>
+            <strong>0.9616</strong>
+          </div>
+          <div class="stat-row">
+            <span>Sensitivity</span>
+            <strong>86.67%</strong>
+          </div>
+          <div class="stat-row">
+            <span>Specificity</span>
+            <strong>92.17%</strong>
+          </div>
+          <div class="stat-row">
+            <span>Threshold</span>
+            <strong>0.4846</strong>
+          </div>
+        </div>
+
+        <div class="protocol">
+          <h3>Pipeline</h3>
+          <ol>
+            <li>DullRazor hair removal</li>
+            <li>DenseNet121 inference</li>
+            <li>Youden threshold decision</li>
+            <li>Grad-CAM++ explanation</li>
+          </ol>
+        </div>
+      </aside>
+
+      <section class="center-stage">
+        <div class="upload-panel panel" id="uploadPanel">
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+          <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Upload dermoscopic image">
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <path d="M22 45h20a14 14 0 0 0 0-28 17 17 0 0 0-32 8A10 10 0 0 0 22 45Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M32 43V25m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h2>Drop dermoscopic image here</h2>
+            <p>or click to upload a lesion image for AI analysis</p>
+            <div class="format-row">
+              <span>JPG</span><span>PNG</span><span>JPEG</span><span>WEBP</span><span>Max 20 MB</span>
+            </div>
+          </div>
+          <div class="error-message" id="errorMessage" role="alert"></div>
+        </div>
+
+        <section class="results-grid" id="resultsGrid" aria-live="polite">
+          <article class="diagnosis-card panel">
+            <div class="card-label">Diagnosis</div>
+            <div class="diagnosis-result" id="diagnosisResult">Awaiting image</div>
+            <div class="confidence-wrap">
+              <div class="confidence-ring" id="confidenceRing" style="--confidence: 0">
+                <span id="confidenceValue">0%</span>
+              </div>
+              <div>
+                <p class="muted">Model confidence</p>
+                <strong id="riskLevel">Not available</strong>
+              </div>
+            </div>
+            <div class="risk-meter">
+              <div id="riskFill"></div>
+            </div>
+            <p class="recommendation" id="recommendation">Upload a dermoscopic image to begin analysis.</p>
+          </article>
+
+          <article class="comparison-card panel">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-tab="original">Original</button>
+              <button class="tab" data-tab="heatmap">Grad-CAM++</button>
+              <button class="tab" data-tab="overlay">Overlay</button>
+            </div>
+            <div class="image-frame">
+              <img id="resultImage" alt="Analysis visualization">
+              <div class="empty-state" id="emptyState">Image preview will appear here</div>
+            </div>
+            <div class="image-actions">
+              <button class="icon-button" id="zoomButton" disabled title="Zoom visualization">
+                <svg viewBox="0 0 24 24"><path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Zm0-10v5.6m-2.8-2.8h5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Zoom
+              </button>
+              <button class="icon-button" id="downloadButton" disabled title="Download visualization">
+                <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Download
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <section class="about-model panel">
+          <div>
+            <div class="section-kicker">Explainability</div>
+            <h2>What Grad-CAM++ Shows</h2>
+            <p>Grad-CAM++ highlights image regions that contributed most strongly to the model decision. Warmer colors indicate stronger class evidence. This is an interpretability aid, not a replacement for clinical judgement.</p>
+          </div>
+          <div class="disclaimer">
+            <strong>Research Use Only</strong>
+            <span>This system is not a medical diagnosis tool. All findings require dermatologist review.</span>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="section-kicker">Grad-CAM++ Monitor</div>
+        <h2>Explainability View</h2>
+        <div class="cam-preview">
+          <img id="sideOverlay" alt="Grad-CAM overlay preview">
+          <span id="sideOverlayEmpty">Awaiting analysis</span>
+        </div>
+        <div class="metric-stack">
+          <div class="metric-gauge">
+            <span>AUC</span>
+            <strong>0.9616</strong>
+            <div><i style="width:96.16%"></i></div>
+          </div>
+          <div class="metric-gauge">
+            <span>Sensitivity</span>
+            <strong>86.67%</strong>
+            <div><i style="width:86.67%"></i></div>
+          </div>
+          <div class="metric-gauge">
+            <span>Specificity</span>
+            <strong>92.17%</strong>
+            <div><i style="width:92.17%"></i></div>
+          </div>
+        </div>
+        <div class="probability-card">
+          <div>
+            <span>Benign probability</span>
+            <strong id="benignProbability">--</strong>
+          </div>
+          <div>
+            <span>Malignant probability</span>
+            <strong id="malignantProbability">--</strong>
+          </div>
+          <div>
+            <span>Processing time</span>
+            <strong id="processingTime">--</strong>
+          </div>
+        </div>
+        <p class="powered">Powered by DenseNet121 + Spatial Supervision</p>
+      </aside>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
