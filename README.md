@@ -1,6 +1,6 @@
 # SmartSkin XAI v4
 
-Professional Flask deployment for a spatially supervised DenseNet121 skin lesion classifier with explainable Grad-CAM++ visualization.
+Professional deployment for a spatially supervised DenseNet121 skin lesion classifier with explainable Grad-CAM++ visualization.
 
 SmartSkin XAI analyzes dermoscopic lesion images and returns a binary benign/malignant prediction, calibrated probabilities, and a heatmap overlay showing the image regions that contributed to the model decision.
 
@@ -92,13 +92,50 @@ $env:SMARTSKIN_HF_MODEL_URL="https://huggingface.co/<user>/<repo>/resolve/main/D
 
 ## Installation
 
+### Vercel UI Deployment
+
+Vercel cannot run the full PyTorch inference stack for this project because `torch` and `torchvision` exceed the Python Function storage limit. The Vercel deployment is therefore a professional web UI plus a lightweight Flask proxy.
+
+The Vercel entrypoint is:
+
+```text
+app.py
+```
+
+The full AI backend entrypoint is:
+
+```text
+backend_app.py
+```
+
+For Vercel, install only:
+
+```bash
+pip install -r requirements.txt
+```
+
+To enable real predictions from the Vercel UI, deploy `backend_app.py` on a PyTorch-compatible host such as Hugging Face Spaces, Render, Railway, Fly.io, or a GPU/CPU VM, then set this Vercel environment variable:
+
+```text
+SMARTSKIN_BACKEND_URL=https://your-backend-url
+```
+
+The Vercel UI will call:
+
+```text
+SMARTSKIN_BACKEND_URL/health
+SMARTSKIN_BACKEND_URL/predict
+```
+
+### Full PyTorch Backend Deployment
+
 ```bash
 git clone https://github.com/Abdalla-Ibrahim/V4.git
 cd V4
 python -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
-python app.py
+pip install -r requirements-backend.txt
+python backend_app.py
 ```
 
 On Windows PowerShell:
@@ -109,7 +146,8 @@ cd V4
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-python app.py
+pip install -r requirements-backend.txt
+python backend_app.py
 ```
 
 Open:
